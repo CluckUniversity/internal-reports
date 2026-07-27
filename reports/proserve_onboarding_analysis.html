@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProServe Onboarding — LMS & Certification Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal-deep:#082C2C;--teal:#00BBB4;--aqua:#A5DFDF;--teal-dark:#005655;
+  --seafoam:#78CFCF;--coral:#F15B5B;--indigo:#504384;--indigo-light:#BAB3CF;
+  --amber:#F9A100;--amber-light:#FDD999;--amber-dark:#7D5100;
+  --white:#FFFFFF;--gray-light:#E6E6E6;--gray:#D9D9D9;--black:#000000;
+}
+body{font-family:'Poppins',sans-serif;background:#F7F8F9;color:var(--teal-deep);font-size:13.5px;line-height:1.6}
+
+/* HEADER */
+.hdr{background:var(--teal-deep);padding:40px 48px 32px}
+.hdr-inner{max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.hdr-eyebrow{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--aqua);margin-bottom:8px}
+.hdr-title{font-size:26px;font-weight:700;color:var(--white);line-height:1.2;margin-bottom:4px}
+.hdr-sub{font-size:13px;color:var(--aqua);font-weight:400}
+.hdr-meta{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.hdr-pill{background:rgba(165,223,223,.15);border:1px solid rgba(165,223,223,.3);border-radius:20px;padding:4px 14px;font-size:11px;color:var(--white);white-space:nowrap}
+.hdr-pill span{font-weight:600;color:var(--aqua)}
+
+/* PIPELINE STRIP */
+.pipeline{background:var(--teal-dark);padding:0 48px}
+.pipeline-inner{max-width:1280px;margin:0 auto;display:flex;align-items:stretch}
+.pipe-stage{flex:1;padding:16px 20px;display:flex;align-items:center;gap:14px;border-right:1px solid rgba(165,223,223,.12);position:relative}
+.pipe-stage:last-child{border-right:none}
+.pipe-arrow{position:absolute;right:-10px;top:50%;transform:translateY(-50%);width:20px;height:20px;background:var(--teal-dark);border:1px solid rgba(165,223,223,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:2;font-size:9px;color:var(--aqua)}
+.pipe-count{font-size:28px;font-weight:700;color:var(--white);line-height:1}
+.pipe-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--aqua);margin-bottom:2px}
+.pipe-sub{font-size:11px;color:rgba(255,255,255,.6)}
+
+/* MAIN */
+.main{max-width:1280px;margin:0 auto;padding:36px 48px 64px}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:36px}
+.kpi{background:var(--white);border:1px solid var(--gray-light);border-radius:10px;padding:18px 20px 14px;border-bottom:3px solid transparent}
+.kpi.teal{border-bottom-color:var(--teal)}
+.kpi.amber{border-bottom-color:var(--amber)}
+.kpi.coral{border-bottom-color:var(--coral)}
+.kpi.seafoam{border-bottom-color:var(--seafoam)}
+.kpi-label{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--black);margin-bottom:6px}
+.kpi-value{font-size:28px;font-weight:700;color:var(--teal-deep);line-height:1;margin-bottom:6px}
+.kpi-sub{font-size:11px;color:var(--black)}
+
+/* SECTION */
+.section{margin-bottom:40px}
+.section-hd{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.section-tag{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 11px;border-radius:20px}
+.tag-cert{background:rgba(0,187,180,.12);color:var(--teal-dark)}
+.tag-lms{background:rgba(80,67,132,.1);color:var(--indigo)}
+.tag-partner{background:rgba(249,161,0,.12);color:var(--amber-dark)}
+.tag-detail{background:rgba(230,230,230,.6);color:var(--black)}
+.section-title{font-size:17px;font-weight:600;color:var(--teal-deep)}
+.section-desc{font-size:12.5px;color:var(--black);margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--gray-light)}
+
+/* CHART GRID */
+.chart-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.chart-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chart-card{background:var(--white);border:1px solid var(--gray-light);border-radius:10px;padding:20px 22px 16px}
+.chart-title{font-size:12.5px;font-weight:600;color:var(--teal-deep);margin-bottom:2px}
+.chart-note{font-size:10.5px;color:var(--black);margin-bottom:12px}
+.chart-wrap{position:relative;height:200px}
+.chart-wrap.tall{height:260px}
+
+/* CERT CARDS */
+.cert-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.cert-card{background:var(--white);border:1px solid var(--gray-light);border-radius:8px;padding:14px 16px}
+.cert-card-type{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-dark);margin-bottom:6px}
+.cert-card-count{font-size:22px;font-weight:700;color:var(--teal-deep);line-height:1;margin-bottom:4px}
+.cert-card-sub{font-size:10.5px;color:var(--black)}
+
+/* PARTNER TABLE */
+.partner-table-wrap{background:var(--white);border:1px solid var(--gray-light);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.partner-header{background:var(--teal-deep);display:grid;grid-template-columns:180px 1fr 1fr 1fr 1fr 1fr 1fr;padding:10px 16px;gap:8px}
+.partner-header span{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--white)}
+.partner-header span:not(:first-child){text-align:center}
+.partner-row{display:grid;grid-template-columns:180px 1fr 1fr 1fr 1fr 1fr 1fr;padding:10px 16px;gap:8px;border-bottom:1px solid var(--gray-light);align-items:center;transition:background .1s}
+.partner-row:last-child{border-bottom:none}
+.partner-row:hover{background:rgba(165,223,223,.08)}
+.partner-name{font-size:12px;font-weight:500;color:var(--black)}
+.partner-cell{text-align:center;font-size:12px;color:var(--teal-deep)}
+.partner-cell.muted{color:rgba(8,44,44,.4);font-style:italic}
+.bar-wrap{display:flex;align-items:center;gap:6px;justify-content:center}
+.mini-bar{height:6px;border-radius:3px;background:var(--teal);min-width:2px}
+.pct-label{font-size:11px;font-weight:600;color:var(--teal-deep)}
+.note-badge{font-size:9px;padding:2px 6px;border-radius:10px;background:var(--amber-light);color:var(--amber-dark);font-weight:600;white-space:nowrap}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filter-bar label{font-size:11px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.07em}
+select.filter-select{font-family:'Poppins',sans-serif;font-size:12px;padding:6px 10px;border:1px solid var(--gray);border-radius:6px;background:var(--white);color:var(--teal-deep);cursor:pointer;outline:none}
+select.filter-select:focus{border-color:var(--teal)}
+.search-wrap{margin-left:auto}
+input.search-input{font-family:'Poppins',sans-serif;font-size:12px;padding:6px 12px;border:1px solid var(--gray);border-radius:6px;width:220px;outline:none;background:var(--white)}
+input.search-input:focus{border-color:var(--teal)}
+.filter-count{font-size:11px;color:var(--black);padding:6px 0}
+
+/* COMPANY TABLE */
+.co-table-wrap{background:var(--white);border:1px solid var(--gray-light);border-radius:10px;overflow:hidden}
+table.co-table{width:100%;border-collapse:collapse}
+table.co-table thead th{background:var(--teal-deep);color:var(--white);font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:10px 12px;text-align:left;cursor:pointer;white-space:nowrap;user-select:none}
+table.co-table thead th:hover{background:var(--teal-dark)}
+table.co-table thead th.sorted-asc::after{content:" ↑"}
+table.co-table thead th.sorted-desc::after{content:" ↓"}
+table.co-table tbody tr:nth-child(even) td{background:rgba(230,230,230,.15)}
+table.co-table tbody tr:hover td{background:rgba(165,223,223,.12)!important}
+table.co-table td{padding:9px 12px;font-size:12px;color:var(--teal-deep);border-bottom:1px solid var(--gray-light);vertical-align:middle}
+table.co-table tbody tr:last-child td{border-bottom:none}
+td.co-name{font-weight:500;color:var(--black);min-width:180px}
+td.co-partner{font-size:11px;color:var(--teal-dark)}
+td.co-domain{font-size:10px;color:rgba(8,44,44,.5);font-family:monospace}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.empty-row td{text-align:center;padding:32px;color:rgba(8,44,44,.4);font-style:italic}
+
+/* STATUS BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;white-space:nowrap}
+.badge-done{background:rgba(0,187,180,.12);color:var(--teal-dark)}
+.badge-call{background:rgba(249,161,0,.12);color:var(--amber-dark)}
+.badge-sent{background:rgba(165,223,223,.3);color:var(--teal-dark)}
+.badge-dot{width:6px;height:6px;border-radius:50%}
+.dot-done{background:var(--teal)}
+.dot-call{background:var(--amber)}
+.dot-sent{background:var(--seafoam)}
+
+/* HEALTH DOTS */
+.health-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+.h-green{background:#22C55E}
+.h-yellow{background:#F9A100}
+.h-red{background:#F15B5B}
+.h-none{background:var(--gray);opacity:.4}
+.health-cell{display:flex;align-items:center;gap:6px}
+
+/* CERT PILLS */
+.cert-pill{display:inline-block;padding:1px 6px;border-radius:4px;font-size:9.5px;font-weight:700;margin:1px;background:var(--aqua);color:var(--teal-deep)}
+.no-cert{font-size:11px;color:rgba(8,44,44,.3)}
+
+/* INSIGHT BOX */
+.insight{border-radius:8px;padding:13px 16px;margin-top:12px;font-size:12px;line-height:1.7;color:var(--teal-deep)}
+.insight.info{background:rgba(165,223,223,.18);border-left:3px solid var(--teal)}
+.insight.warn{background:rgba(249,161,0,.08);border-left:3px solid var(--amber)}
+
+/* FOOTER */
+.footer{background:var(--teal-deep);padding:16px 48px}
+.footer-inner{max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.footer-brand{font-size:12px;font-weight:600;color:var(--white);display:flex;align-items:center;gap:8px}
+.footer-dot{width:7px;height:7px;background:var(--teal);border-radius:50%}
+.footer-note{font-size:10.5px;color:rgba(255,255,255,.6)}
+
+@media(max-width:900px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .chart-grid-3,.chart-grid-2{grid-template-columns:1fr}
+  .cert-grid{grid-template-columns:repeat(2,1fr)}
+  .hdr,.pipeline,.footer,.main{padding-left:20px;padding-right:20px}
+  .pipeline-inner{flex-wrap:wrap}
+  .pipe-stage{min-width:140px}
+}
+</style>
+</head>
+<body>
+
+<div id="gate-overlay" style="position:fixed;inset:0;background:#082C2C;z-index:9999;display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;">
+  <form id="gate-form" style="background:#FFFFFF;border-radius:10px;padding:32px 36px;width:280px;text-align:center;">
+    <div style="font-size:13px;font-weight:600;color:#082C2C;margin-bottom:14px;">This report is password protected</div>
+    <input id="gate-input" type="password" placeholder="Password" autocomplete="off" style="width:100%;padding:8px 10px;border:1px solid #D9D9D9;border-radius:6px;font-family:'Poppins',sans-serif;font-size:13px;margin-bottom:10px;outline:none;box-sizing:border-box;">
+    <button type="submit" style="width:100%;padding:8px 10px;border:none;border-radius:6px;background:#00BBB4;color:#FFFFFF;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;">Unlock</button>
+    <div id="gate-error" style="color:#F15B5B;font-size:11px;margin-top:8px;display:none;">Incorrect password.</div>
+  </form>
+</div>
+<div id="gate-content" style="display:none;">
+
+<div class="hdr">
+  <div class="hdr-inner">
+    <div>
+      <div class="hdr-eyebrow">Rewst &nbsp;·&nbsp; ProServe Program</div>
+      <h1 class="hdr-title">ProServe Onboarding: LMS &amp; Certification Analysis</h1>
+      <p class="hdr-sub">A snapshot of every customer onboarded via a Rewst ProServe partner — where they are in the onboarding journey, what they've done in Cluck University, and which employees have certified.</p>
+    </div>
+    <div class="hdr-meta">
+      <div class="hdr-pill">LMS snapshot &nbsp;<span>Apr 1 – Jul 26, 2026</span></div>
+      <div class="hdr-pill">Onboarding status &nbsp;<span>Jul 24, 2026</span></div>
+      <div class="hdr-pill">6 churned customers excluded</div>
+    </div>
+  </div>
+</div>
+
+<div class="pipeline">
+  <div class="pipeline-inner" id="pipeline-strip"></div>
+</div>
+
+<main class="main">
+
+  <div class="kpi-grid" id="kpi-grid"></div>
+
+  <!-- CERTIFICATION -->
+  <div class="section">
+    <div class="section-hd">
+      <span class="section-tag tag-cert">Certifications</span>
+      <span class="section-title">Who is earning credentials?</span>
+    </div>
+    <p class="section-desc">Derived from the July 27 enrollment export. Employees at ProServe-onboarded companies only. Deduped to one cert per user per type; excludes @rewst.io.</p>
+    <div class="cert-grid" id="cert-type-cards"></div>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">Certification by ProServe partner</div>
+        <div class="chart-note">Certified companies as % of each partner's total portfolio</div>
+        <div class="chart-wrap"><canvas id="certPartnerChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Certifications by onboarding stage</div>
+        <div class="chart-note">Left to right = onboarding journey. Certs concentrate at Completed — expected.</div>
+        <div class="chart-wrap"><canvas id="certStatusChart"></canvas></div>
+      </div>
+    </div>
+    <div class="insight info" id="cert-insight"></div>
+  </div>
+
+  <!-- CU ENGAGEMENT -->
+  <div class="section">
+    <div class="section-hd">
+      <span class="section-tag tag-lms">Cluck University</span>
+      <span class="section-title">LMS engagement beyond certification</span>
+    </div>
+    <p class="section-desc">Course registrations, completions, and content breadth across the ProServe cohort. Includes all LMS activity — paths, courses, and modules — registered April 1 – July 26, 2026.</p>
+    <div class="chart-grid-3">
+      <div class="chart-card">
+        <div class="chart-title">LMS activation by onboarding stage</div>
+        <div class="chart-note">Left to right = onboarding journey. % of companies with any LMS record at each stage.</div>
+        <div class="chart-wrap"><canvas id="lmsActivationChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Avg learners per company by partner</div>
+        <div class="chart-note">Completed-onboarding companies only</div>
+        <div class="chart-wrap"><canvas id="learnersPartnerChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Course completions vs enrollments</div>
+        <div class="chart-note">Across all ProServe companies with LMS activity</div>
+        <div class="chart-wrap"><canvas id="courseCompChart"></canvas></div>
+      </div>
+    </div>
+    <div class="insight warn" id="lms-insight"></div>
+  </div>
+
+  <!-- PARTNER PERFORMANCE -->
+  <div class="section">
+    <div class="section-hd">
+      <span class="section-tag tag-partner">Partners</span>
+      <span class="section-title">Partner portfolio comparison</span>
+    </div>
+    <p class="section-desc">Reliability note: Deploi (0 completed onboardings) and MSP+ (1) do not yet have sufficient sample sizes for LMS performance comparison. Metrics shown for context only.</p>
+    <div class="partner-table-wrap" id="partner-table"></div>
+    <div class="insight info">Sample sizes vary significantly. TrueCore (20 completed) and Raven (12) are the most statistically reliable comparisons. Partners with future close dates reflect scheduled — not yet delivered — onboardings.</div>
+  </div>
+
+  <!-- COMPANY DETAIL -->
+  <div class="section">
+    <div class="section-hd">
+      <span class="section-tag tag-detail">Company detail</span>
+      <span class="section-title">All 111 active ProServe companies</span>
+    </div>
+    <p class="section-desc">Filter and sort by any column. Days post-close reflects calendar days since HubSpot deal close date. Companies with future close dates are still mid-onboarding. Health stoplight from Compass/HubSpot.</p>
+    <div class="filter-bar">
+      <label>Partner</label>
+      <select class="filter-select" id="f-partner"><option value="">All partners</option></select>
+      <label>Status</label>
+      <select class="filter-select" id="f-status"><option value="">All statuses</option></select>
+      <label>Health</label>
+      <select class="filter-select" id="f-health"><option value="">All</option><option value="Green">Green</option><option value="Yellow">Yellow</option><option value="Red">Red</option></select>
+      <label>Certs</label>
+      <select class="filter-select" id="f-cert"><option value="">Any</option><option value="1">Certified</option><option value="0">Not certified</option></select>
+      <label>LMS</label>
+      <select class="filter-select" id="f-lms"><option value="">Any</option><option value="1">Active</option><option value="0">No activity</option></select>
+      <div class="search-wrap">
+        <input class="search-input" id="f-search" type="text" placeholder="Search company or domain…">
+      </div>
+    </div>
+    <div class="filter-count" id="filter-count"></div>
+    <div class="co-table-wrap">
+      <table class="co-table" id="co-table">
+        <thead>
+          <tr>
+            <th data-col="name">Company</th>
+            <th data-col="partner">Partner</th>
+            <th data-col="status">Status</th>
+            <th data-col="days">Days post-close</th>
+            <th data-col="health">Health</th>
+            <th data-col="cert_types">Certs held</th>
+            <th data-col="cert_users">Cert users</th>
+            <th data-col="learners">LMS learners</th>
+            <th data-col="enrollments">Enrollments</th>
+            <th data-col="course_comp">Courses done</th>
+            <th data-col="path_comp">Paths done</th>
+            <th data-col="certs_lms">LMS certs</th>
+            <th data-col="titles">Titles touched</th>
+          </tr>
+        </thead>
+        <tbody id="co-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<div class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand"><div class="footer-dot"></div>Cluck University &nbsp;·&nbsp; Customer Education</div>
+    <div class="footer-note">Source: enrollment_detail_report_MonJul27_2026_065822.csv (all trainings + certifications) &nbsp;·&nbsp; HubSpot ProServe deal data (Jul 24, 2026)</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+(function(){
+  const PASSWORD='cluckyeah';
+  const overlay=document.getElementById('gate-overlay');
+  const content=document.getElementById('gate-content');
+  if(sessionStorage.getItem('gate-unlocked')==='1'){
+    overlay.style.display='none';
+    content.style.display='block';
+    return;
+  }
+  document.getElementById('gate-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    const val=document.getElementById('gate-input').value;
+    if(val===PASSWORD){
+      sessionStorage.setItem('gate-unlocked','1');
+      overlay.style.display='none';
+      content.style.display='block';
+    }else{
+      document.getElementById('gate-error').style.display='block';
+    }
+  });
+})();
+</script>
+<script>
+const RAW={"companies":[{"name":"ValleyExpetec","domain":"valleyexpetec.com","partner":"Raven Automation","status":"Completed","close_date":"2026-05-15","days":73,"assessable":true,"health":"Yellow","learners":3,"enrollments":9,"course_comp":3,"course_total":4,"path_comp":3,"path_total":5,"certs_lms":2,"titles":25,"top_titles":"Rewst Onboarding, Onboarding overview, Intro to forms","cert_types":["AF","ABB"],"cert_users":1,"first_cert":"2026-07-20","has_lms":1,"has_cert":1},{"name":"Epion","domain":"epion.com","partner":"TrueCore Automation","status":"Completed","close_date":"2026-04-10","days":108,"assessable":true,"health":"Yellow","learners":1,"enrollments":1,"course_comp":0,"course_total":1,"path_comp":0,"path_total":0,"certs_lms":0,"titles":1,"top_titles":"Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"RTC Managed Services","domain":"rtcmanaged.com","partner":"Raven Automation","status":"Completed","close_date":"2026-04-14","days":104,"assessable":true,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Copperband Tech","domain":"copperbandtech.com","partner":"Raven Automation","status":"Completed","close_date":"2026-05-08","days":80,"assessable":true,"health":"Yellow","learners":2,"enrollments":17,"course_comp":8,"course_total":12,"path_comp":3,"path_total":5,"certs_lms":4,"titles":34,"top_titles":"Rewst crash course, Troubleshooting in Rewst, Dev environments in Rewst","cert_types":["AF","ABB","RF","CA"],"cert_users":1,"first_cert":"2026-05-05","has_lms":1,"has_cert":1},{"name":"Layer 4","domain":"layer4.co.uk","partner":"Your Automation","status":"Completed","close_date":"2026-07-15","days":12,"assessable":true,"health":"Yellow","learners":1,"enrollments":1,"course_comp":0,"course_total":0,"path_comp":0,"path_total":1,"certs_lms":0,"titles":6,"top_titles":"Integrate your licensing tool, Integrate your documentation tool, Integrate the Microsoft Cloud bundle","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Solution Builders","domain":"sbinc.com","partner":"Raven Automation","status":"Completed","close_date":"2026-04-22","days":96,"assessable":true,"health":"Yellow","learners":2,"enrollments":3,"course_comp":1,"course_total":2,"path_comp":0,"path_total":1,"certs_lms":0,"titles":4,"top_titles":"Rewst crash course, Building a basic form and workflow [archived], Laying the foundations of automation [archived]","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Proactive IT","domain":"weareproactive.com","partner":"TrueCore Automation","status":"Completed","close_date":"2026-05-07","days":81,"assessable":true,"health":"Yellow","learners":3,"enrollments":33,"course_comp":23,"course_total":27,"path_comp":5,"path_total":6,"certs_lms":3,"titles":61,"top_titles":"Rewst crash course, Process engineering: designed for automation, Automation Fundamentals introduction","cert_types":["AF","ABB","RF"],"cert_users":1,"first_cert":"2026-03-27","has_lms":1,"has_cert":1},{"name":"Koltiv","domain":"koltiv.com","partner":"TrueCore Automation","status":"Completed","close_date":"2026-04-14","days":104,"assessable":true,"health":"Yellow","learners":3,"enrollments":18,"course_comp":6,"course_total":13,"path_comp":2,"path_total":5,"certs_lms":0,"titles":33,"top_titles":"Rewst crash course, Integrate the Microsoft Cloud bundle, Integrate your RMM","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"IT Leaders","domain":"itleaders.com.au","partner":"ProVal Technologies","status":"Completed","close_date":"2026-04-15","days":103,"assessable":true,"health":"Green","learners":2,"enrollments":8,"course_comp":2,"course_total":4,"path_comp":0,"path_total":4,"certs_lms":0,"titles":10,"top_titles":"Rewst Foundations [Archived], Automation Fundamentals, Introduction to Crates","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Login Systems","domain":"login.com.au","partner":"AutomateYourMSP","status":"Completed","close_date":"2026-07-15","days":12,"assessable":true,"health":"Green","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Secom Technology","domain":"secomtech.com.au","partner":"AutomateYourMSP","status":"Completed","close_date":"2026-04-29","days":89,"assessable":true,"health":"Green","learners":1,"enrollments":1,"course_comp":0,"course_total":1,"path_comp":0,"path_total":0,"certs_lms":0,"titles":1,"top_titles":"Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Kilobytes","domain":"kbytes.com","partner":"Raven Automation","status":"Completed","close_date":"2026-04-22","days":96,"assessable":true,"health":"Green","learners":1,"enrollments":1,"course_comp":0,"course_total":0,"path_comp":0,"path_total":1,"certs_lms":0,"titles":2,"top_titles":"Onboarding overview, Rewst Onboarding","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Lancom Technology","domain":"lancom.tech","partner":"AutomateYourMSP","status":"Completed","close_date":"2026-07-06","days":21,"assessable":true,"health":"Green","learners":1,"enrollments":13,"course_comp":7,"course_total":8,"path_comp":3,"path_total":5,"certs_lms":2,"titles":36,"top_titles":"Building self-serve automation requests, Building branded Rewst forms, Implementing error handling in Rewst workflows [archived]","cert_types":["AF","ABB"],"cert_users":1,"first_cert":"2026-06-04","has_lms":1,"has_cert":1},{"name":"Ember Technology","domain":"embertechnology.nz","partner":"TrueCore Automation","status":"Completed","close_date":"2026-05-06","days":82,"assessable":true,"health":"Yellow","learners":1,"enrollments":1,"course_comp":0,"course_total":1,"path_comp":0,"path_total":0,"certs_lms":0,"titles":1,"top_titles":"Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Dutchwyse","domain":"dutchwyse.nl","partner":"Flownetic","status":"Completed","close_date":"2026-04-24","days":94,"assessable":true,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Workplace IT","domain":"workplaceit.co.uk","partner":"Raven Automation","status":"Completed","close_date":"2026-05-07","days":81,"assessable":true,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"RDE Technologies","domain":"rdetech.com","partner":"TrueCore Automation","status":"Completed","close_date":"2026-05-07","days":81,"assessable":true,"health":"Yellow","learners":3,"enrollments":5,"course_comp":1,"course_total":3,"path_comp":0,"path_total":2,"certs_lms":0,"titles":6,"top_titles":"Rewst crash course, Extend workflows with inbound and outbound triggers, Hello world workflow","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Securafy","domain":"securafy.com","partner":"ProVal Technologies","status":"Completed","close_date":"2026-05-20","days":68,"assessable":true,"health":"Yellow","learners":1,"enrollments":3,"course_comp":1,"course_total":1,"path_comp":0,"path_total":2,"certs_lms":0,"titles":6,"top_titles":"Hello world workflow, Automation Builder Basics, Process engineering: designed for automation","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"TechCare","domain":"techcare.co.uk","partner":"Your Automation","status":"Completed","close_date":"2026-05-15","days":73,"assessable":true,"health":"Yellow","learners":1,"enrollments":1,"course_comp":0,"course_total":1,"path_comp":0,"path_total":0,"certs_lms":0,"titles":1,"top_titles":"Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Serverless Solutions","domain":"serverless-solutions.com","partner":"TrueCore Automation","status":"Completed","close_date":"2026-05-12","days":76,"assessable":true,"health":"Yellow","learners":3,"enrollments":11,"course_comp":2,"course_total":8,"path_comp":0,"path_total":3,"certs_lms":0,"titles":14,"top_titles":"Rewst crash course, Optimizing workflow design [archived], Getting started with completion handlers [Archived]","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Rival Technology","domain":"rival-tech.com","partner":"Raven Automation","status":"Completed","close_date":"2026-06-03","days":54,"assessable":true,"health":"Yellow","learners":1,"enrollments":3,"course_comp":0,"course_total":1,"path_comp":0,"path_total":2,"certs_lms":0,"titles":4,"top_titles":"IMPACT Framework introduction, Automation Builder Basics, Automation Fundamentals","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Nexclowd","domain":"nexclowd.com","partner":"Your Automation","status":"Completed","close_date":"2026-07-21","days":6,"assessable":true,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"SimplePowerIT","domain":"simplepowerit.com","partner":"TrueCore Automation","status":"Completed","close_date":"2026-05-21","days":67,"assessable":true,"health":"Red","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"LOGIX Data Products","domain":"on.logix.ca","partner":"Raven Automation","status":"Completed","close_date":"2026-06-16","days":41,"assessable":true,"health":"Red","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Absolute IT","domain":"absoluteit.com.au","partner":"AutomateYourMSP","status":"Completed","close_date":"2026-06-05","days":52,"assessable":true,"health":"Yellow","learners":1,"enrollments":3,"course_comp":1,"course_total":2,"path_comp":0,"path_total":1,"certs_lms":0,"titles":7,"top_titles":"Building branded Rewst forms, Troubleshooting in Rewst [v1 - archived], Getting started with completion handlers [Archived]","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Press Start","domain":"pressstart.co.uk","partner":"Your Automation","status":"Completed","close_date":"2026-06-11","days":46,"assessable":true,"health":"Yellow","learners":1,"enrollments":1,"course_comp":0,"course_total":1,"path_comp":0,"path_total":0,"certs_lms":0,"titles":1,"top_titles":"Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"BlackBottle","domain":"blackbottle.io","partner":"Raven Automation","status":"Completed","close_date":"2026-06-05","days":52,"assessable":true,"health":"Yellow","learners":1,"enrollments":3,"course_comp":1,"course_total":1,"path_comp":0,"path_total":2,"certs_lms":0,"titles":5,"top_titles":"Automation Fundamentals, Extend workflows with inbound and outbound triggers, Hello world workflow","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Quicksilver Technology","domain":"quicksilvertechnology.com","partner":"TrueCore Automation","status":"Completed","close_date":"2026-05-19","days":69,"assessable":true,"health":"Red","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Fabre Technologies","domain":"fabretech.io","partner":"TrueCore Automation","status":"Completed","close_date":"2026-07-01","days":26,"assessable":true,"health":"Yellow","learners":1,"enrollments":1,"course_comp":0,"course_total":1,"path_comp":0,"path_total":0,"certs_lms":0,"titles":1,"top_titles":"Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Velecor Services","domain":"velecor.com","partner":"Raven Automation","status":"Completed","close_date":"2026-07-09","days":18,"assessable":true,"health":"Yellow","learners":2,"enrollments":4,"course_comp":1,"course_total":2,"path_comp":1,"path_total":2,"certs_lms":1,"titles":9,"top_titles":"Rewst crash course, Extend workflows with inbound and outbound triggers, Hello world workflow","cert_types":["AF"],"cert_users":1,"first_cert":"2026-06-23","has_lms":1,"has_cert":1},{"name":"MacCentre","domain":"maccentre.com.au","partner":"AutomateYourMSP","status":"Completed","close_date":"2026-06-25","days":32,"assessable":true,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"itro","domain":"itro.com.au","partner":"AutomateYourMSP","status":"Completed","close_date":"2026-07-01","days":26,"assessable":true,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Great Computer Solutions","domain":"greatsys.com","partner":"AutomateYourMSP","status":"Completed","close_date":"2026-05-27","days":61,"assessable":true,"health":"Red","learners":2,"enrollments":8,"course_comp":1,"course_total":5,"path_comp":1,"path_total":3,"certs_lms":1,"titles":18,"top_titles":"Rewst crash course, Dev environments in Rewst, Set up child organizations","cert_types":["AF"],"cert_users":1,"first_cert":"2026-06-05","has_lms":1,"has_cert":1},{"name":"ISO Group","domain":"isogroep.nl","partner":"Flownetic","status":"Completed","close_date":"2026-07-08","days":19,"assessable":true,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Intrada Technologies","domain":"intradatech.com","partner":"TrueCore Automation","status":"Completed","close_date":"2026-05-29","days":59,"assessable":true,"health":"Yellow","learners":2,"enrollments":3,"course_comp":1,"course_total":1,"path_comp":0,"path_total":2,"certs_lms":0,"titles":4,"top_titles":"Onboarding overview, Rewst Onboarding, Integrate your PSA","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"EIT Networks","domain":"eitnetworks.net","partner":"TrueCore Automation","status":"Completed","close_date":"2026-06-02","days":55,"assessable":true,"health":"Yellow","learners":1,"enrollments":2,"course_comp":1,"course_total":1,"path_comp":0,"path_total":1,"certs_lms":0,"titles":4,"top_titles":"Process engineering: designed for automation, Automation Fundamentals introduction, Automation Fundamentals","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Next Method","domain":"nextmethodmsp.com","partner":"Raven Automation","status":"Completed","close_date":"2026-06-03","days":54,"assessable":true,"health":"Yellow","learners":1,"enrollments":3,"course_comp":1,"course_total":1,"path_comp":1,"path_total":2,"certs_lms":1,"titles":8,"top_titles":"Hello world workflow, Automation Builder Basics, Rewst Automation Fundamentals certificate","cert_types":["AF"],"cert_users":1,"first_cert":"2026-05-27","has_lms":1,"has_cert":1},{"name":"Communications Solutions UK","domain":"com-solutions.co.uk","partner":"Your Automation","status":"Completed","close_date":"2026-06-19","days":38,"assessable":true,"health":"Yellow","learners":1,"enrollments":1,"course_comp":0,"course_total":0,"path_comp":0,"path_total":1,"certs_lms":0,"titles":1,"top_titles":"Rewst Foundations","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"GPK Group","domain":"gpkgroup.com.au","partner":"AutomateYourMSP","status":"Completed","close_date":"2026-06-24","days":33,"assessable":true,"health":"Yellow","learners":3,"enrollments":5,"course_comp":2,"course_total":4,"path_comp":0,"path_total":1,"certs_lms":0,"titles":5,"top_titles":"Rewst crash course, Automation Fundamentals introduction, IMPACT Framework introduction","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Workplace Technology Center","domain":"wptc.nl","partner":"Flownetic","status":"Completed","close_date":"2026-06-10","days":47,"assessable":true,"health":"Red","learners":1,"enrollments":1,"course_comp":0,"course_total":1,"path_comp":0,"path_total":0,"certs_lms":0,"titles":1,"top_titles":"Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"IZCO Technology Solutions","domain":"izco.ca","partner":"TrueCore Automation","status":"Completed","close_date":"2026-06-09","days":48,"assessable":true,"health":"Yellow","learners":1,"enrollments":1,"course_comp":0,"course_total":1,"path_comp":0,"path_total":0,"certs_lms":0,"titles":1,"top_titles":"Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Heymanns IT-Solutions","domain":"heymanns.de","partner":"Your Automation","status":"Completed","close_date":"2026-06-24","days":33,"assessable":true,"health":"Yellow","learners":2,"enrollments":10,"course_comp":5,"course_total":6,"path_comp":3,"path_total":4,"certs_lms":3,"titles":14,"top_titles":"Rewst Automation Fundamentals certificate, IMPACT Framework introduction, Process engineering: designed for automation","cert_types":["AF","ABB"],"cert_users":2,"first_cert":"2026-06-09","has_lms":1,"has_cert":1},{"name":"Ampati Global IT Services","domain":"ampati.com","partner":"Flownetic","status":"Completed","close_date":"2026-06-10","days":47,"assessable":true,"health":"","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"A&S System Consultants","domain":"as-consultants.ca","partner":"TrueCore Automation","status":"Completed","close_date":"2026-07-02","days":25,"assessable":true,"health":"Yellow","learners":1,"enrollments":2,"course_comp":2,"course_total":2,"path_comp":0,"path_total":0,"certs_lms":0,"titles":2,"top_titles":"Integrate your licensing tool, Integrate the Microsoft Cloud bundle","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Converging Networks Group","domain":"consultcng.com","partner":"TrueCore Automation","status":"Completed","close_date":"2026-06-10","days":47,"assessable":true,"health":"Yellow","learners":1,"enrollments":3,"course_comp":0,"course_total":3,"path_comp":0,"path_total":0,"certs_lms":0,"titles":3,"top_titles":"Integrate the Microsoft Cloud bundle, Integrate your RMM, Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Couno","domain":"couno.co.uk","partner":"Your Automation","status":"Completed","close_date":"2026-06-12","days":45,"assessable":true,"health":"Yellow","learners":1,"enrollments":1,"course_comp":0,"course_total":1,"path_comp":0,"path_total":0,"certs_lms":0,"titles":1,"top_titles":"Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"JOB Technologies","domain":"jobtechnologies.net","partner":"Raven Automation","status":"Completed","close_date":"2026-07-21","days":6,"assessable":true,"health":"Yellow","learners":2,"enrollments":3,"course_comp":1,"course_total":2,"path_comp":0,"path_total":1,"certs_lms":0,"titles":5,"top_titles":"Rewst crash course, IMPACT Framework introduction, Process engineering: designed for automation","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Byteworks","domain":"byteworks.com","partner":"TrueCore Automation","status":"Completed","close_date":"2026-06-29","days":28,"assessable":true,"health":"Green","learners":2,"enrollments":6,"course_comp":3,"course_total":4,"path_comp":2,"path_total":2,"certs_lms":2,"titles":17,"top_titles":"Rewst crash course, Clean Automation certification, Avoiding automation anti-patterns","cert_types":["RF","CA"],"cert_users":1,"first_cert":"2026-06-26","has_lms":1,"has_cert":1},{"name":"centreRED IT","domain":"centrered.com","partner":"AutomateYourMSP","status":"Completed","close_date":"2026-07-01","days":26,"assessable":true,"health":"Green","learners":1,"enrollments":2,"course_comp":0,"course_total":2,"path_comp":0,"path_total":0,"certs_lms":0,"titles":2,"top_titles":"Onboarding overview, Integrate the Microsoft Cloud bundle","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Support IT","domain":"support-it.nl","partner":"Flownetic","status":"Completed","close_date":"2026-07-08","days":19,"assessable":true,"health":"Yellow","learners":1,"enrollments":8,"course_comp":3,"course_total":6,"path_comp":2,"path_total":2,"certs_lms":2,"titles":15,"top_titles":"Rewst Foundations certification, Rewst Foundations, Get started with RoboRewsty","cert_types":["AF","ABB"],"cert_users":1,"first_cert":"2026-06-26","has_lms":1,"has_cert":1},{"name":"Sedcom","domain":"sedcom.net","partner":"Your Automation","status":"Completed","close_date":"2026-07-20","days":7,"assessable":true,"health":"Yellow","learners":1,"enrollments":1,"course_comp":0,"course_total":0,"path_comp":0,"path_total":1,"certs_lms":0,"titles":2,"top_titles":"Onboarding overview, Rewst Onboarding","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"INET Computer Solutions","domain":"inetcs.ie","partner":"Your Automation","status":"Completed","close_date":"2026-06-18","days":39,"assessable":true,"health":"Yellow","learners":2,"enrollments":3,"course_comp":2,"course_total":2,"path_comp":0,"path_total":1,"certs_lms":0,"titles":4,"top_titles":"Rewst crash course, Process engineering: designed for automation, Automation Fundamentals introduction","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"127Solutions","domain":"127solutions.co.uk","partner":"Your Automation","status":"Completed","close_date":"2026-07-10","days":17,"assessable":true,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"JTM Consulting","domain":"jtmconsulting.com","partner":"TrueCore Automation","status":"Completed","close_date":"2026-06-26","days":31,"assessable":true,"health":"Yellow","learners":1,"enrollments":1,"course_comp":0,"course_total":1,"path_comp":0,"path_total":0,"certs_lms":0,"titles":1,"top_titles":"Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"SemTech IT Solutions","domain":"semtechit.com","partner":"MSP+","status":"Completed","close_date":"2026-06-29","days":28,"assessable":true,"health":"Yellow","learners":2,"enrollments":13,"course_comp":7,"course_total":7,"path_comp":4,"path_total":6,"certs_lms":2,"titles":38,"top_titles":"Process engineering: designed for automation, Automation Fundamentals introduction, Automation Fundamentals","cert_types":["AF","ABB"],"cert_users":1,"first_cert":"2026-06-11","has_lms":1,"has_cert":1},{"name":"Proficient Business Services","domain":"pbshope.com","partner":"TrueCore Automation","status":"Completed","close_date":"2026-07-23","days":4,"assessable":true,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Dapango Tech","domain":"dapango.tech","partner":"TrueCore Automation","status":"Completed","close_date":"2026-06-30","days":27,"assessable":true,"health":"Yellow","learners":1,"enrollments":3,"course_comp":0,"course_total":1,"path_comp":0,"path_total":2,"certs_lms":0,"titles":3,"top_titles":"Automation Builder Basics, Automation Fundamentals, Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"ONGC Systems","domain":"ongc.com.au","partner":"AutomateYourMSP","status":"Completed","close_date":"2026-07-09","days":18,"assessable":true,"health":"Green","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Kascade","domain":"kascade.co.uk","partner":"Your Automation","status":"Completed","close_date":"2026-07-08","days":19,"assessable":true,"health":"Yellow","learners":2,"enrollments":7,"course_comp":3,"course_total":4,"path_comp":0,"path_total":3,"certs_lms":0,"titles":13,"top_titles":"Rewst crash course, Building branded Rewst forms, Intro to forms","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Foresight UK","domain":"foresightuk.com","partner":"Your Automation","status":"Completed","close_date":"2026-07-09","days":18,"assessable":true,"health":"Yellow","learners":1,"enrollments":2,"course_comp":1,"course_total":1,"path_comp":0,"path_total":1,"certs_lms":0,"titles":10,"top_titles":"Set up child organizations, Introduction to organizations and organization variables, Integrate your licensing tool","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Data Magic","domain":"datamagicinc.com","partner":"Raven Automation","status":"Completed","close_date":"2026-07-09","days":18,"assessable":true,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Tech 2U","domain":"tech2u.com","partner":"ProVal Technologies","status":"Completed","close_date":"2026-07-15","days":12,"assessable":true,"health":"Red","learners":1,"enrollments":4,"course_comp":3,"course_total":3,"path_comp":0,"path_total":1,"certs_lms":0,"titles":7,"top_titles":"Process engineering: designed for automation, Automation Fundamentals introduction, Automation Fundamentals","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"COMPU-101","domain":"compu-101.com","partner":"TrueCore Automation","status":"Completed","close_date":"2026-06-30","days":27,"assessable":true,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Neo Technologies","domain":"neotechnologies.com.au","partner":"Deploi","status":"Onboarding Call 1","close_date":"2026-07-13","days":14,"assessable":false,"health":"Red","learners":1,"enrollments":1,"course_comp":1,"course_total":1,"path_comp":0,"path_total":0,"certs_lms":0,"titles":1,"top_titles":"Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"myITmanager","domain":"myitmanager.co.nz","partner":"Deploi","status":"Onboarding Call 1","close_date":"2026-06-30","days":27,"assessable":false,"health":"Yellow","learners":3,"enrollments":10,"course_comp":2,"course_total":3,"path_comp":4,"path_total":7,"certs_lms":4,"titles":20,"top_titles":"Rewst crash course, Rewst Automation Builder Basics certificate, Extend workflows with inbound and outbound triggers","cert_types":["AF","ABB"],"cert_users":2,"first_cert":"2026-05-17","has_lms":1,"has_cert":1},{"name":"Invotec Solutions","domain":"invotec.com.au","partner":"Deploi","status":"Onboarding Call 1","close_date":"2026-07-30","days":-3,"assessable":false,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Advanced IT","domain":"advancedit.net","partner":"ProVal Technologies","status":"Onboarding Call 2","close_date":"2026-08-02","days":-6,"assessable":false,"health":"Yellow","learners":1,"enrollments":6,"course_comp":1,"course_total":3,"path_comp":2,"path_total":3,"certs_lms":2,"titles":15,"top_titles":"Rewst Foundations, Onboarding overview, Rewst Onboarding","cert_types":["AF","ABB"],"cert_users":1,"first_cert":"2026-06-17","has_lms":1,"has_cert":1},{"name":"Innovative","domain":"wesolvethat.com","partner":"Raven Automation","status":"Onboarding Call 2","close_date":"2026-08-10","days":-14,"assessable":false,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Summit Advisors","domain":"summitadvisorsit.com","partner":"ProVal Technologies","status":"Onboarding Call 1","close_date":"2026-08-10","days":-14,"assessable":false,"health":"Yellow","learners":2,"enrollments":2,"course_comp":1,"course_total":2,"path_comp":0,"path_total":0,"certs_lms":0,"titles":1,"top_titles":"Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Dr Logic","domain":"drlogic.com","partner":"Your Automation","status":"Onboarding Call 3","close_date":"2026-08-12","days":-16,"assessable":false,"health":"Red","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Fourtop ICT","domain":"fourtop.nl","partner":"Flownetic","status":"Onboarding Call 2","close_date":"2026-08-17","days":-21,"assessable":false,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Heritage Digital","domain":"heritagedigital.com","partner":"Raven Automation","status":"Onboarding Call 2","close_date":"2026-08-29","days":-33,"assessable":false,"health":"Yellow","learners":1,"enrollments":4,"course_comp":2,"course_total":2,"path_comp":1,"path_total":2,"certs_lms":1,"titles":10,"top_titles":"Troubleshooting in Rewst, Getting started with completion handlers [Archived], Hello world workflow","cert_types":["AF"],"cert_users":1,"first_cert":"2026-06-05","has_lms":1,"has_cert":1},{"name":"HRI Hospitality","domain":"hrihospitality.com","partner":"TrueCore Automation","status":"Onboarding Call 1","close_date":"2026-08-13","days":-17,"assessable":false,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Premier Data Systems","domain":"premierdatasystems.com","partner":"ProVal Technologies","status":"Onboarding Call 1","close_date":"2026-08-19","days":-23,"assessable":false,"health":"Yellow","learners":1,"enrollments":4,"course_comp":2,"course_total":3,"path_comp":0,"path_total":1,"certs_lms":0,"titles":5,"top_titles":"Intro to automation as a service, Automation Fundamentals introduction, Process engineering: designed for automation","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"MITS Managed IT Solutions","domain":"managedit.net","partner":"ProVal Technologies","status":"Onboarding Call 2","close_date":"2026-08-25","days":-29,"assessable":false,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"IT Support 4U","domain":"itsupport4u.nl","partner":"Flownetic","status":"Onboarding Call 2","close_date":"2026-09-17","days":-52,"assessable":false,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Bunker Technical Solutions","domain":"bunker.technology","partner":"Your Automation","status":"Onboarding Call 2","close_date":"2026-08-16","days":-20,"assessable":false,"health":"Yellow","learners":1,"enrollments":3,"course_comp":2,"course_total":2,"path_comp":0,"path_total":1,"certs_lms":0,"titles":5,"top_titles":"Integrate your PSA, Onboarding overview, Rewst Onboarding","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Kraft Business Systems","domain":"kraftbusiness.com","partner":"ProVal Technologies","status":"Onboarding Call 3","close_date":"2026-08-27","days":-31,"assessable":false,"health":"Yellow","learners":2,"enrollments":3,"course_comp":2,"course_total":2,"path_comp":0,"path_total":1,"certs_lms":0,"titles":3,"top_titles":"Rewst crash course, Automation Fundamentals introduction, Automation Fundamentals","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Lithic","domain":"lithicit.com","partner":"ProVal Technologies","status":"Onboarding Call 3","close_date":"2026-08-27","days":-31,"assessable":false,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"C Spire","domain":"cspire.com","partner":"TrueCore Automation","status":"Onboarding Call 2","close_date":"2026-08-27","days":-31,"assessable":false,"health":"Yellow","learners":2,"enrollments":2,"course_comp":0,"course_total":2,"path_comp":0,"path_total":0,"certs_lms":0,"titles":1,"top_titles":"Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Advanced Innovative IT Solutions","domain":"aiisllc.com","partner":"Raven Automation","status":"Onboarding Call 1","close_date":"2026-08-27","days":-31,"assessable":false,"health":"Yellow","learners":1,"enrollments":2,"course_comp":0,"course_total":2,"path_comp":0,"path_total":0,"certs_lms":0,"titles":2,"top_titles":"Rewst crash course, Integrate your PSA","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"MT Services","domain":"mtservices.co.uk","partner":"Your Automation","status":"Onboarding Call 3","close_date":"2026-09-10","days":-45,"assessable":false,"health":"Yellow","learners":1,"enrollments":1,"course_comp":0,"course_total":0,"path_comp":0,"path_total":1,"certs_lms":0,"titles":1,"top_titles":"Automation Fundamentals","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Mercury Maynard","domain":"mercurymaynard.co.uk","partner":"Your Automation","status":"Onboarding Call 1","close_date":"2026-09-10","days":-45,"assessable":false,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Icelantic","domain":"icelantic.com","partner":"Your Automation","status":"Onboarding Call 1","close_date":"2026-10-06","days":-71,"assessable":false,"health":"Yellow","learners":2,"enrollments":4,"course_comp":2,"course_total":4,"path_comp":0,"path_total":0,"certs_lms":0,"titles":4,"top_titles":"Build an automation with RoboRewsty, Get started with RoboRewsty, Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Clare Computer Solutions","domain":"clarecomputer.com","partner":"TrueCore Automation","status":"Onboarding Call 2","close_date":"2026-09-27","days":-62,"assessable":false,"health":"","learners":1,"enrollments":1,"course_comp":0,"course_total":1,"path_comp":0,"path_total":0,"certs_lms":0,"titles":1,"top_titles":"Rewst Foundations","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Secure ITnet","domain":"secure-itnet.com","partner":"TrueCore Automation","status":"Onboarding Call 2","close_date":"2026-09-28","days":-63,"assessable":false,"health":"","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Lazorpoint","domain":"www.lazorpoint.com","partner":"AutomateYourMSP","status":"Onboarding Call 3","close_date":"2026-09-28","days":-63,"assessable":false,"health":"","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"ResoluteTS","domain":"resolutets.com","partner":"Raven Automation","status":"Onboarding Call 2","close_date":"2026-09-28","days":-63,"assessable":false,"health":"","learners":2,"enrollments":3,"course_comp":2,"course_total":2,"path_comp":0,"path_total":1,"certs_lms":0,"titles":4,"top_titles":"Get started with RoboRewsty, Rewst crash course, Onboarding overview","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Elite Technical Services","domain":"etsmsp.com","partner":"ProVal Technologies","status":"Onboarding Call 2","close_date":"2026-09-30","days":-65,"assessable":false,"health":"","learners":1,"enrollments":1,"course_comp":0,"course_total":1,"path_comp":0,"path_total":0,"certs_lms":0,"titles":1,"top_titles":"Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Business Computer Analysts","domain":"bca-wa.com","partner":"ProVal Technologies","status":"Onboarding Call 3","close_date":"2026-09-24","days":-59,"assessable":false,"health":"Yellow","learners":2,"enrollments":4,"course_comp":1,"course_total":4,"path_comp":0,"path_total":0,"certs_lms":0,"titles":3,"top_titles":"Rewst crash course, Demystifying billing reconciliation, Rewst Foundations","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Structured","domain":"structured.com","partner":"MSP+","status":"Onboarding Call 1","close_date":"2026-09-28","days":-63,"assessable":false,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Twintel","domain":"twintel.net","partner":"Raven Automation","status":"Onboarding Call 1","close_date":"2026-09-22","days":-57,"assessable":false,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Mackaay ICT Services","domain":"mackaay.nl","partner":"Flownetic","status":"Onboarding Call 2","close_date":"2026-10-08","days":-73,"assessable":false,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"TeleCom Business Solutions","domain":"telecomyork.com","partner":"Raven Automation","status":"Onboarding Call 2","close_date":"2026-10-12","days":-77,"assessable":false,"health":"Yellow","learners":1,"enrollments":5,"course_comp":1,"course_total":1,"path_comp":3,"path_total":4,"certs_lms":3,"titles":19,"top_titles":"Rewst Foundations, Clean Automation certification, Avoiding automation anti-patterns","cert_types":["AF","ABB","CA"],"cert_users":1,"first_cert":"2026-07-14","has_lms":1,"has_cert":1},{"name":"Daystar","domain":"daystarinc.com","partner":"Raven Automation","status":"Onboarding Call 3","close_date":"2026-07-28","days":-1,"assessable":false,"health":"Yellow","learners":3,"enrollments":5,"course_comp":1,"course_total":4,"path_comp":0,"path_total":1,"certs_lms":0,"titles":5,"top_titles":"Rewst crash course, Process engineering: designed for automation, Automation Fundamentals introduction","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"TEKConn","domain":"tekconn.com","partner":"TrueCore Automation","status":"Onboarding Call 3","close_date":"2026-08-11","days":-15,"assessable":false,"health":"Yellow","learners":3,"enrollments":7,"course_comp":3,"course_total":4,"path_comp":2,"path_total":3,"certs_lms":2,"titles":12,"top_titles":"Rewst crash course, Process engineering: designed for automation, Automation Fundamentals introduction","cert_types":["AF","ABB"],"cert_users":1,"first_cert":"2026-05-26","has_lms":1,"has_cert":1},{"name":"The Missing Link","domain":"themissinglink.com.au","partner":"AutomateYourMSP","status":"Onboarding Call 3","close_date":"2026-09-27","days":-62,"assessable":false,"health":"Green","learners":2,"enrollments":3,"course_comp":2,"course_total":2,"path_comp":0,"path_total":1,"certs_lms":0,"titles":2,"top_titles":"Rewst crash course, Automation Fundamentals","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Ambient IT","domain":"ambientit.com.au","partner":"AutomateYourMSP","status":"Onboarding Call 3","close_date":"2026-07-27","days":0,"assessable":false,"health":"Yellow","learners":2,"enrollments":2,"course_comp":1,"course_total":2,"path_comp":0,"path_total":0,"certs_lms":0,"titles":1,"top_titles":"Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Cyber Security Solutions","domain":"securedbycss.com","partner":"TrueCore Automation","status":"Onboarding Call 3","close_date":"2026-10-06","days":-71,"assessable":false,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"APEcore","domain":"apecore.eu","partner":"TrueCore Automation","status":"Onboarding Call 1","close_date":"2026-10-01","days":-66,"assessable":false,"health":"","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Portal Technology","domain":"portaltechnology.com.au","partner":"AutomateYourMSP","status":"Onboarding Call 1","close_date":"2026-10-04","days":-69,"assessable":false,"health":"Green","learners":1,"enrollments":1,"course_comp":1,"course_total":1,"path_comp":0,"path_total":0,"certs_lms":0,"titles":1,"top_titles":"Rewst crash course","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"iVenture","domain":"iventuresolutions.com","partner":"TrueCore Automation","status":"Onboarding Call 1","close_date":"2026-10-05","days":-70,"assessable":false,"health":"","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Infinite Consulting Services","domain":"ics.tech","partner":"TrueCore Automation","status":"Onboarding Call 1","close_date":"2026-09-20","days":-55,"assessable":false,"health":"","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Emerging IT","domain":"emergingit.com.au","partner":"AutomateYourMSP","status":"Onboarding Call 2","close_date":"2026-10-14","days":-79,"assessable":false,"health":"Green","learners":7,"enrollments":8,"course_comp":1,"course_total":7,"path_comp":0,"path_total":1,"certs_lms":0,"titles":2,"top_titles":"Rewst crash course, Rewst Onboarding","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Electric Software","domain":"electric.software","partner":"ProVal Technologies","status":"Onboarding Call 1","close_date":"2026-10-18","days":-83,"assessable":false,"health":"","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Acapella Technologies","domain":"acapella.com","partner":"TrueCore Automation","status":"Sent to Partner","close_date":"2026-10-13","days":-78,"assessable":false,"health":"","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"Network Design Associates","domain":"ndasacramento.com","partner":"Raven Automation","status":"Sent to Partner","close_date":"2026-10-14","days":-79,"assessable":false,"health":"","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"EMC IT Solutions","domain":"emcits.com","partner":"TrueCore Automation","status":"Sent to Partner","close_date":"2026-10-20","days":-85,"assessable":false,"health":"","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"GTO","domain":"gtoinfo.ca","partner":"TrueCore Automation","status":"Sent to Partner","close_date":"2026-10-21","days":-86,"assessable":false,"health":"","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0},{"name":"NerdsToGo - Knoxville","domain":"nerdstogo.com","partner":"MSP+","status":"Sent to Partner","close_date":"2026-10-21","days":-86,"assessable":false,"health":"Yellow","learners":2,"enrollments":5,"course_comp":0,"course_total":2,"path_comp":1,"path_total":3,"certs_lms":0,"titles":15,"top_titles":"Introduction to Crates, Integrate your documentation tool, Set up child organizations","cert_types":[],"cert_users":0,"first_cert":"","has_lms":1,"has_cert":0},{"name":"Outsource Solutions","domain":"osgroup.co.uk","partner":"Your Automation","status":"Sent to Partner","close_date":"2026-10-22","days":-87,"assessable":false,"health":"Yellow","learners":0,"enrollments":0,"course_comp":0,"course_total":0,"path_comp":0,"path_total":0,"certs_lms":0,"titles":0,"top_titles":"","cert_types":[],"cert_users":0,"first_cert":"","has_lms":0,"has_cert":0}],"partners":[{"name":"Raven Automation","total":21,"completed":13,"in_progress":7,"sent":1,"lms_active":14,"certified":6,"total_learners":23,"total_certs":12,"total_titles":136,"assessable":13,"lms_pct":67,"cert_pct":29,"avg_learners":1.1},{"name":"TrueCore Automation","total":31,"completed":19,"in_progress":9,"sent":3,"lms_active":18,"certified":3,"total_learners":31,"total_certs":7,"total_titles":166,"assessable":19,"lms_pct":58,"cert_pct":10,"avg_learners":1.0},{"name":"Your Automation","total":18,"completed":12,"in_progress":5,"sent":1,"lms_active":13,"certified":1,"total_learners":17,"total_certs":3,"total_titles":63,"assessable":12,"lms_pct":72,"cert_pct":6,"avg_learners":0.9},{"name":"ProVal Technologies","total":12,"completed":3,"in_progress":9,"sent":0,"lms_active":9,"certified":1,"total_learners":13,"total_certs":2,"total_titles":51,"assessable":3,"lms_pct":75,"cert_pct":8,"avg_learners":1.1},{"name":"AutomateYourMSP","total":15,"completed":10,"in_progress":5,"sent":0,"lms_active":10,"certified":2,"total_learners":21,"total_certs":3,"total_titles":75,"assessable":10,"lms_pct":67,"cert_pct":13,"avg_learners":1.4},{"name":"Flownetic","total":8,"completed":5,"in_progress":3,"sent":0,"lms_active":2,"certified":1,"total_learners":2,"total_certs":2,"total_titles":16,"assessable":5,"lms_pct":25,"cert_pct":12,"avg_learners":0.2},{"name":"MSP+","total":3,"completed":1,"in_progress":1,"sent":1,"lms_active":2,"certified":1,"total_learners":4,"total_certs":2,"total_titles":53,"assessable":1,"lms_pct":67,"cert_pct":33,"avg_learners":1.3},{"name":"Deploi","total":3,"completed":0,"in_progress":3,"sent":0,"lms_active":2,"certified":1,"total_learners":4,"total_certs":4,"total_titles":21,"assessable":0,"lms_pct":67,"cert_pct":33,"avg_learners":1.3}],"summary":{"total":111,"completed":63,"in_progress":42,"sent":6,"lms_active":70,"certified":16,"cert_rate":14.4,"lms_rate":63.1,"snapshot_lms":"April 1 – July 26, 2026","snapshot_status":"July 24, 2026","source":"enrollment_detail_report_MonJul27_2026_065822.csv"}};
+const C={
+  tealDeep:'#082C2C',teal:'#00BBB4',aqua:'#A5DFDF',tealDark:'#005655',
+  seafoam:'#78CFCF',coral:'#F15B5B',indigo:'#504384',indigoLight:'#BAB3CF',
+  amber:'#F9A100',amberLight:'#FDD999',white:'#FFFFFF',grayLight:'#E6E6E6',black:'#000000'
+};
+const PF={family:"'Poppins',sans-serif"};
+const TIP={backgroundColor:C.tealDeep,titleFont:{...PF,size:11},bodyFont:{...PF,size:12},padding:10,cornerRadius:6,displayColors:false};
+
+const companies=RAW.companies;
+const partners=RAW.partners;
+const summary=RAW.summary;
+
+// ── PIPELINE STRIP ──
+(function(){
+  // Workflow steps (left side) — onboarding journey in order
+  const steps=[
+    {label:'Sent to Partner',sub:'Step 1 — just started',count:summary.sent,color:C.seafoam},
+    {label:'Onboarding Calls 1–3',sub:'Step 2 — active',count:summary.in_progress,color:C.amber},
+    {label:'Completed',sub:'Step 3 — onboarding done',count:summary.completed,color:C.teal},
+  ];
+  // Outcome metrics (right side) — results from the cohort
+  const outcomes=[
+    {label:'LMS Active',sub:'Any CU engagement',count:summary.lms_active,color:C.teal},
+    {label:'Certified',sub:'≥1 certified employee',count:summary.certified,color:C.amber},
+  ];
+  const el=document.getElementById('pipeline-strip');
+
+  steps.forEach((s,i)=>{
+    const div=document.createElement('div');
+    div.className='pipe-stage';
+    div.innerHTML=`<div>
+      <div class="pipe-label">${s.label}</div>
+      <div class="pipe-count" style="color:${s.color}">${s.count}</div>
+      <div class="pipe-sub">${s.sub}</div>
+    </div>`;
+    if(i<steps.length-1){const arr=document.createElement('div');arr.className='pipe-arrow';arr.innerHTML='→';div.appendChild(arr);}
+    el.appendChild(div);
+  });
+
+  // Divider before outcomes
+  const div=document.createElement('div');
+  div.className='pipe-stage';
+  div.style.cssText='border-left:2px solid rgba(165,223,223,.3);flex:0 0 1px;padding:0;';
+  el.appendChild(div);
+
+  outcomes.forEach((s,i)=>{
+    const d=document.createElement('div');
+    d.className='pipe-stage';
+    d.style.background='rgba(0,0,0,.08)';
+    d.innerHTML=`<div>
+      <div class="pipe-label" style="color:${s.color}">${s.label}</div>
+      <div class="pipe-count" style="color:${s.color}">${s.count}</div>
+      <div class="pipe-sub">${s.sub}</div>
+    </div>`;
+    if(i<outcomes.length-1){const arr=document.createElement('div');arr.className='pipe-arrow';arr.innerHTML='›';d.appendChild(arr);}
+    el.appendChild(d);
+  });
+})();
+
+// ── KPI CARDS ──
+(function(){
+  const cards=[
+    {label:'Active ProServe companies',value:summary.total,sub:'6 churned removed · 2 domain unmapped',cls:'teal'},
+    {label:'Completed onboardings',value:summary.completed,sub:`${Math.round(summary.completed/summary.total*100)}% of total cohort`,cls:'seafoam'},
+    {label:'Certification rate',value:summary.cert_rate+'%',sub:`${summary.certified} companies have ≥1 certified employee`,cls:'amber'},
+    {label:'LMS activation rate',value:summary.lms_rate+'%',sub:`${summary.lms_active} companies have any LMS record`,cls:'coral'},
+  ];
+  const el=document.getElementById('kpi-grid');
+  cards.forEach(c=>{
+    el.innerHTML+=`<div class="kpi ${c.cls}">
+      <div class="kpi-label">${c.label}</div>
+      <div class="kpi-value">${c.value}</div>
+      <div class="kpi-sub">${c.sub}</div>
+    </div>`;
+  });
+})();
+
+// ── CERT TYPE CARDS ──
+(function(){
+  const certMap={AF:'Automation Fundamentals',ABB:'Automation Builder Basics',RF:'Rewst Foundations',CA:'Clean Automation'};
+  const counts={AF:0,ABB:0,RF:0,CA:0};
+  companies.forEach(co=>{
+    (co.cert_types||[]).forEach(t=>{if(counts[t]!==undefined)counts[t]++});
+  });
+  const el=document.getElementById('cert-type-cards');
+  ['AF','ABB','RF','CA'].forEach(t=>{
+    const coCount=counts[t];
+    el.innerHTML+=`<div class="cert-card">
+      <div class="cert-card-type">${t}</div>
+      <div class="cert-card-count">${coCount}</div>
+      <div class="cert-card-sub">${certMap[t]}</div>
+    </div>`;
+  });
+})();
+
+// ── CERT INSIGHT ──
+(function(){
+  const el=document.getElementById('cert-insight');
+  const comp=companies.filter(c=>c.status==='Completed'&&c.days>=0);
+  const compCert=comp.filter(c=>c.has_cert);
+  el.innerHTML=`<strong>${compCert.length} of ${comp.length} completed-onboarding companies (${Math.round(compCert.length/comp.length*100)}%) have at least one certified employee.</strong> The overall cohort rate of ${summary.cert_rate}% includes companies still mid-onboarding. AF and ABB dominate — expected for a program that launched March–April 2026. Only one company (Copperband Tech) has all four certifications.`;
+})();
+
+// ── LMS INSIGHT ──
+(function(){
+  const el=document.getElementById('lms-insight');
+  const noLmsComp=companies.filter(c=>c.status==='Completed'&&c.days>=0&&!c.has_lms);
+  const noLms60=noLmsComp.filter(c=>c.days>=60);
+  el.innerHTML=`<strong>${noLmsComp.length} completed-onboarding companies have zero LMS records.</strong> ${noLms60.length} of those have been completed for 60+ days — these are the highest-priority LMS outreach targets. The 62% overall LMS activation rate includes in-progress onboardings; the rate among completed-only companies is ${Math.round(companies.filter(c=>c.status==="Completed"&&c.days>=0&&c.has_lms).length/companies.filter(c=>c.status==="Completed"&&c.days>=0).length*100)}%.`;
+})();
+
+// ── CHART HELPERS ──
+function makeChart(id,type,labels,datasets,opts={}){
+  const ctx=document.getElementById(id).getContext('2d');
+  const xAx={grid:{display:false},ticks:{font:{...PF,size:10},color:C.black,maxRotation:30}};
+  const yAx={grid:{color:C.grayLight},ticks:{font:{...PF,size:10},color:C.black}};
+  // Deep-merge plugins so legend:display:false is never overwritten by opts.plugins
+  const plugins={legend:{display:false},tooltip:{...TIP}};
+  if(opts.plugins){
+    if(opts.plugins.legend) plugins.legend=opts.plugins.legend;
+    if(opts.plugins.tooltip) plugins.tooltip={...TIP,...opts.plugins.tooltip};
+    Object.keys(opts.plugins).forEach(k=>{if(k!=='legend'&&k!=='tooltip')plugins[k]=opts.plugins[k];});
+  }
+  return new Chart(ctx,{type,data:{labels,datasets},options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins,
+    scales:opts.scales||{x:xAx,y:yAx}
+  }});
+}
+
+// ── CERT BY PARTNER CHART ──
+(function(){
+  const pts=partners.filter(p=>p.total>0).sort((a,b)=>b.cert_pct-a.cert_pct);
+  const thin=new Set(['Deploi','MSP+']);
+  const SHORT={'TrueCore Automation':'TrueCore','Raven Automation':'Raven','Your Automation':'Your Auto.','AutomateYourMSP':'AYMSP','ProVal Technologies':'ProVal','Flownetic':'Flownetic','MSP+':'MSP+','Deploi':'Deploi'};
+  makeChart('certPartnerChart','bar',
+    pts.map(p=>SHORT[p.name]||p.name),
+    [{data:pts.map(p=>p.cert_pct),
+      backgroundColor:pts.map(p=>thin.has(p.name)?C.grayLight:C.teal),
+      borderRadius:4,borderSkipped:false}],
+    {plugins:{tooltip:{callbacks:{label:ctx=>`${ctx.parsed.y}% certified`}}},
+     scales:{x:{grid:{display:false},ticks:{font:{...PF,size:10},color:C.black}},
+             y:{grid:{color:C.grayLight},ticks:{font:{...PF,size:10},color:C.black,callback:v=>v+'%'},max:100}}}
+  );
+})();
+
+// ── CERT BY STATUS CHART ──
+(function(){
+  const statuses=['Sent to Partner','Onboarding Call 1','Onboarding Call 2','Onboarding Call 3','Completed'];
+  const labels=['Sent','Call 1','Call 2','Call 3','Completed'];
+  const certCo=statuses.map(s=>companies.filter(c=>c.status===s&&c.has_cert).length);
+  const totalCo=statuses.map(s=>companies.filter(c=>c.status===s).length);
+  makeChart('certStatusChart','bar',labels,
+    [{data:certCo,backgroundColor:C.teal,borderRadius:4,borderSkipped:false,label:'Certified'},
+     {data:totalCo.map((t,i)=>t-certCo[i]),backgroundColor:C.grayLight,borderRadius:4,borderSkipped:false,label:'Not certified'}],
+    {plugins:{legend:{display:true,labels:{font:{...PF,size:10},usePointStyle:true,pointStyle:'circle'}},tooltip:{mode:'index'}},
+     scales:{x:{stacked:true,grid:{display:false},ticks:{font:{...PF,size:10}}},
+             y:{stacked:true,grid:{color:C.grayLight},ticks:{font:{...PF,size:10}}}}}
+  );
+})();
+
+// ── LMS ACTIVATION BY STATUS ──
+(function(){
+  const statuses=['Sent to Partner','Onboarding Call 1','Onboarding Call 2','Onboarding Call 3','Completed'];
+  const labels=['Sent','Call 1','Call 2','Call 3','Completed'];
+  const pcts=statuses.map(s=>{
+    const g=companies.filter(c=>c.status===s);
+    return g.length?Math.round(g.filter(c=>c.has_lms).length/g.length*100):0;
+  });
+  makeChart('lmsActivationChart','bar',labels,
+    [{data:pcts,backgroundColor:[C.seafoam,C.amber,C.amber,C.amber,C.teal],borderRadius:4,borderSkipped:false}],
+    {plugins:{tooltip:{callbacks:{label:ctx=>`${ctx.parsed.y}% LMS active`}}},
+     scales:{x:{grid:{display:false},ticks:{font:{...PF,size:10}}},
+             y:{grid:{color:C.grayLight},ticks:{font:{...PF,size:10},callback:v=>v+'%'},max:100}}}
+  );
+})();
+
+// ── AVG LEARNERS BY PARTNER (completed only) ──
+(function(){
+  const ptNames=['TrueCore Automation','Raven Automation','Your Automation','AutomateYourMSP','ProVal Technologies','Flownetic','MSP+','Deploi'];
+  const thin=new Set(['Deploi','MSP+']);
+  const avgs=ptNames.map(p=>{
+    const g=companies.filter(c=>c.partner===p&&c.status==='Completed'&&c.days>=0);
+    return g.length?+(g.reduce((s,c)=>s+c.learners,0)/g.length).toFixed(1):0;
+  });
+  const SHORT2={'TrueCore Automation':'TrueCore','Raven Automation':'Raven','Your Automation':'Your Auto.','AutomateYourMSP':'AYMSP','ProVal Technologies':'ProVal','Flownetic':'Flownetic','MSP+':'MSP+','Deploi':'Deploi'};
+  const shortNames=ptNames.map(p=>SHORT2[p]||p);
+  makeChart('learnersPartnerChart','bar',shortNames,
+    [{data:avgs,backgroundColor:ptNames.map(p=>thin.has(p)?C.grayLight:C.indigo),borderRadius:4,borderSkipped:false}],
+    {plugins:{tooltip:{callbacks:{label:ctx=>`${ctx.parsed.y} avg learners`}}},
+     scales:{x:{grid:{display:false},ticks:{font:{...PF,size:10}}},
+             y:{grid:{color:C.grayLight},ticks:{font:{...PF,size:10}}}}}
+  );
+})();
+
+// ── COURSE COMP CHART ──
+(function(){
+  const lmsActive=companies.filter(c=>c.has_lms);
+  const totalEnrolls=lmsActive.reduce((s,c)=>s+c.course_total,0);
+  const totalComp=lmsActive.reduce((s,c)=>s+c.course_comp,0);
+  const totalPaths=lmsActive.reduce((s,c)=>s+c.path_total,0);
+  const totalPathComp=lmsActive.reduce((s,c)=>s+c.path_comp,0);
+  makeChart('courseCompChart','bar',
+    ['Courses enrolled','Courses completed','Paths enrolled','Paths completed'],
+    [{data:[totalEnrolls,totalComp,totalPaths,totalPathComp],
+      backgroundColor:[C.aqua,C.teal,C.indigoLight,C.indigo],borderRadius:4,borderSkipped:false}],
+    {plugins:{tooltip:{callbacks:{label:ctx=>`${ctx.parsed.y.toLocaleString()}`}}},
+     scales:{x:{grid:{display:false},ticks:{font:{...PF,size:10}}},
+             y:{grid:{color:C.grayLight},ticks:{font:{...PF,size:10},callback:v=>v.toLocaleString()}}}}
+  );
+})();
+
+// ── PARTNER TABLE ──
+(function(){
+  const pt=document.getElementById('partner-table');
+  const thin=new Set(['Deploi','MSP+']);
+  const sortedPartners=[...partners].sort((a,b)=>b.completed-a.completed);
+  let html=`<div class="partner-header">
+    <span>Partner</span><span>Portfolio</span><span>Completed</span>
+    <span>LMS Active %</span><span>Certified %</span><span>Avg learners</span><span>Status</span>
+  </div>`;
+  sortedPartners.forEach(p=>{
+    const isThin=thin.has(p.name);
+    const lmsPct=Math.round(p.lms_active/p.total*100);
+    const certPct=Math.round(p.certified/p.total*100);
+    const barW=Math.max(2,lmsPct);
+    html+=`<div class="partner-row">
+      <div class="partner-name">${p.name}</div>
+      <div class="partner-cell">${p.total} cos</div>
+      <div class="partner-cell">${p.completed} done &nbsp;<span style="color:rgba(8,44,44,.4);font-size:10px">${p.in_progress} active</span></div>
+      <div class="partner-cell"><div class="bar-wrap"><div class="mini-bar" style="width:${barW}px;background:${lmsPct>60?C.teal:lmsPct>40?C.amber:C.coral}"></div><span class="pct-label">${lmsPct}%</span></div></div>
+      <div class="partner-cell"><div class="bar-wrap"><div class="mini-bar" style="width:${Math.max(2,certPct)}px;background:${C.indigo}"></div><span class="pct-label">${certPct}%</span></div></div>
+      <div class="partner-cell ${isThin?'muted':''}">${isThin?'—':p.avg_learners}</div>
+      <div class="partner-cell">${isThin?'<span class="note-badge">Thin sample</span>':p.completed>=5?'<span class="badge badge-done"><span class="badge-dot dot-done"></span>Reliable</span>':'<span class="badge badge-call"><span class="badge-dot dot-call"></span>Small n</span>'}</div>
+    </div>`;
+  });
+  pt.innerHTML=html;
+})();
+
+// ── COMPANY TABLE ──
+const COLS=['name','partner','status','days','health','cert_types','cert_users','learners','enrollments','course_comp','path_comp','certs_lms','titles'];
+let sortCol='days',sortDir=-1;
+
+function statusBadge(s,days){
+  if(s==='Completed'){
+    const d=days>=0?`${days}d ago`:`in ${-days}d`;
+    return `<span class="badge badge-done"><span class="badge-dot dot-done"></span>Completed</span>`;
+  }
+  if(s.includes('Call')){
+    const n=s.match(/\d+/)?.[0]||'';
+    return `<span class="badge badge-call"><span class="badge-dot dot-call"></span>Call ${n}</span>`;
+  }
+  return `<span class="badge badge-sent"><span class="badge-dot dot-sent"></span>Sent</span>`;
+}
+function healthCell(h){
+  const cls=h==='Green'?'h-green':h==='Yellow'?'h-yellow':h==='Red'?'h-red':'h-none';
+  return `<div class="health-cell"><div class="health-dot ${cls}"></div>${h||'—'}</div>`;
+}
+function certCell(types){
+  if(!types||!types.length)return '<span class="no-cert">—</span>';
+  return types.map(t=>`<span class="cert-pill">${t}</span>`).join('');
+}
+function daysCell(s,d){
+  if(s!=='Completed')return '<span style="font-size:10px;color:rgba(8,44,44,.4)">—</span>';
+  if(d<0)return `<span style="font-size:10px;color:${C.amber}">Future</span>`;
+  const color=d>=60?C.coral:d>=30?C.amber:C.black;
+  return `<span style="color:${color};font-weight:${d>=60?600:400}">${d}d</span>`;
+}
+
+function buildTable(data){
+  const tbody=document.getElementById('co-tbody');
+  if(!data.length){
+    tbody.innerHTML=`<tr class="empty-row"><td colspan="${COLS.length}">No companies match the current filters.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML=data.map(co=>`<tr>
+    <td class="co-name">${co.name}<div class="co-domain">${co.domain}</div></td>
+    <td class="co-partner">${co.partner}</td>
+    <td>${statusBadge(co.status,co.days)}</td>
+    <td class="num">${daysCell(co.status,co.days)}</td>
+    <td>${healthCell(co.health)}</td>
+    <td>${certCell(co.cert_types)}</td>
+    <td class="num">${co.cert_users||'—'}</td>
+    <td class="num" style="font-weight:${co.learners>0?600:400};color:${co.learners>0?C.tealDeep:'rgba(8,44,44,.3)'}">${co.learners||'—'}</td>
+    <td class="num">${co.enrollments||'—'}</td>
+    <td class="num">${co.course_comp||'—'}</td>
+    <td class="num">${co.path_comp||'—'}</td>
+    <td class="num">${co.certs_lms||'—'}</td>
+    <td class="num">${co.titles||'—'}</td>
+  </tr>`).join('');
+}
+
+function getFiltered(){
+  const partner=document.getElementById('f-partner').value;
+  const status=document.getElementById('f-status').value;
+  const health=document.getElementById('f-health').value;
+  const cert=document.getElementById('f-cert').value;
+  const lms=document.getElementById('f-lms').value;
+  const search=document.getElementById('f-search').value.toLowerCase();
+  return companies.filter(co=>{
+    if(partner&&co.partner!==partner)return false;
+    if(status&&co.status!==status)return false;
+    if(health&&co.health!==health)return false;
+    if(cert!==''&&String(co.has_cert)!==cert)return false;
+    if(lms!==''&&String(co.has_lms)!==lms)return false;
+    if(search&&!co.name.toLowerCase().includes(search)&&!co.domain.includes(search)&&!co.partner.toLowerCase().includes(search))return false;
+    return true;
+  });
+}
+
+function sortData(data){
+  return [...data].sort((a,b)=>{
+    let av=a[sortCol],bv=b[sortCol];
+    if(typeof av==='string')av=av.toLowerCase(),bv=(bv||'').toLowerCase();
+    if(av===null||av===undefined)av=-999;
+    if(bv===null||bv===undefined)bv=-999;
+    if(av<bv)return sortDir;
+    if(av>bv)return -sortDir;
+    return 0;
+  });
+}
+
+function refresh(){
+  const filtered=getFiltered();
+  const sorted=sortData(filtered);
+  buildTable(sorted);
+  document.getElementById('filter-count').textContent=`Showing ${filtered.length} of ${companies.length} companies`;
+}
+
+// Populate filter dropdowns
+const partnerSelect=document.getElementById('f-partner');
+const statusSelect=document.getElementById('f-status');
+[...new Set(companies.map(c=>c.partner))].sort().forEach(p=>{
+  partnerSelect.innerHTML+=`<option value="${p}">${p}</option>`;
+});
+[...new Set(companies.map(c=>c.status))].sort().forEach(s=>{
+  statusSelect.innerHTML+=`<option value="${s}">${s}</option>`;
+});
+
+['f-partner','f-status','f-health','f-cert','f-lms'].forEach(id=>{
+  document.getElementById(id).addEventListener('change',refresh);
+});
+document.getElementById('f-search').addEventListener('input',refresh);
+
+// Sortable columns
+document.querySelectorAll('table.co-table thead th[data-col]').forEach(th=>{
+  th.addEventListener('click',()=>{
+    const col=th.dataset.col;
+    if(sortCol===col)sortDir*=-1;
+    else{sortCol=col;sortDir=-1;}
+    document.querySelectorAll('thead th').forEach(t=>t.classList.remove('sorted-asc','sorted-desc'));
+    th.classList.add(sortDir===-1?'sorted-desc':'sorted-asc');
+    refresh();
+  });
+});
+
+// Initial render — sort by days desc
+sortCol='days';sortDir=-1;
+document.querySelector('th[data-col="days"]')?.classList.add('sorted-desc');
+refresh();
+</script>
+</body>
+</html>
